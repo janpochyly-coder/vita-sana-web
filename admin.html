@@ -89,13 +89,13 @@ tailwind.config = {
 
   <main class="mx-auto max-w-7xl px-5 sm:px-8 py-8 grid gap-8">
 
-    <!-- HLAVNÁ ČASŤ: Pridať hodinu -->
-    <div class="rounded-3xl border border-sage-100 bg-white p-6 sm:p-8 shadow-sm shadow-sage-900/5">
+    <!-- HLAVNÁ ČASŤ: Pridať / upraviť hodinu -->
+    <div id="formCard" class="rounded-3xl border border-sage-200 border-t-4 border-t-terra-500 bg-white p-6 sm:p-8 shadow-sm shadow-sage-900/5 transition">
       <div class="flex items-center gap-3">
-        <span class="grid place-items-center w-11 h-11 rounded-2xl bg-terra-600 text-sand-50 text-lg"><i class="fa-solid fa-plus"></i></span>
+        <span id="formIcon" class="grid place-items-center w-11 h-11 rounded-2xl bg-terra-600 text-sand-50 text-lg"><i class="fa-solid fa-plus"></i></span>
         <div>
-          <h2 class="font-serif text-3xl text-sage-800 leading-none">Pridať hodinu</h2>
-          <p class="mt-1 text-sm text-sage-500">Nová lekcia sa objaví na webe aj v kalendári nižšie.</p>
+          <h2 id="formTitle" class="font-serif text-3xl text-sage-800 leading-none">Pridať hodinu</h2>
+          <p id="formSub" class="mt-1 text-sm text-sage-500">Nová lekcia sa objaví na webe aj v kalendári nižšie.</p>
         </div>
       </div>
       <form id="addForm" class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -114,10 +114,11 @@ tailwind.config = {
         <label class="text-xs uppercase tracking-[.14em] text-sage-500 sm:col-span-2">Poznámka (nepovinné)
           <input name="poznamka" placeholder="napr. prineste si uterák" class="mt-1 w-full rounded-xl border border-sage-200 bg-white px-4 py-3 text-sm text-sage-800 focus:border-terra-500 focus:outline-none">
         </label>
-        <div class="sm:col-span-2 lg:col-span-4 flex flex-wrap items-center gap-4">
+        <div class="sm:col-span-2 lg:col-span-4 flex flex-wrap items-center gap-3">
           <button type="submit" class="rounded-full bg-terra-600 hover:bg-terra-700 text-sand-50 px-8 py-3.5 text-[12px] uppercase tracking-[.18em] transition">
-            <i class="fa-solid fa-plus mr-1"></i> Pridať hodinu
+            <i id="submitIcon" class="fa-solid fa-plus mr-1"></i> <span id="submitLabel">Pridať hodinu</span>
           </button>
+          <button type="button" id="cancelEdit" onclick="zrusitUpravu()" class="hidden rounded-full border border-sage-300 text-sage-700 px-6 py-3.5 text-[12px] uppercase tracking-[.16em] hover:bg-sage-50 transition">Zrušiť úpravu</button>
           <p id="addMsg" class="text-sm"></p>
           <p id="gStatus" class="text-xs"></p>
         </div>
@@ -125,21 +126,27 @@ tailwind.config = {
     </div>
 
     <!-- Zoznam + Kalendár vedľa seba -->
-    <div class="grid gap-8 lg:grid-cols-3 items-start">
+    <div class="grid gap-6 lg:grid-cols-3 items-start">
       <!-- Zoznam -->
-      <div class="lg:col-span-1">
+      <div class="lg:col-span-1 rounded-3xl border border-sage-100 bg-sage-50/70 p-5">
         <div class="flex items-center justify-between">
-          <h2 class="font-serif text-2xl text-sage-800">Vypísané hodiny</h2>
-          <button onclick="nacitatHodiny()" title="Obnoviť" class="grid place-items-center w-9 h-9 rounded-full border border-sage-200 text-sage-600 hover:bg-sage-50"><i class="fa-solid fa-rotate"></i></button>
+          <div class="flex items-center gap-2.5">
+            <span class="grid place-items-center w-9 h-9 rounded-xl bg-sage-600 text-sand-50"><i class="fa-regular fa-rectangle-list"></i></span>
+            <h2 class="font-serif text-2xl text-sage-800">Vypísané hodiny</h2>
+          </div>
+          <button onclick="nacitatHodiny()" title="Obnoviť" class="grid place-items-center w-9 h-9 rounded-full border border-sage-200 text-sage-600 hover:bg-white"><i class="fa-solid fa-rotate"></i></button>
         </div>
-        <div id="list" class="mt-5 grid gap-4"></div>
+        <div id="list" class="mt-5 grid gap-3"></div>
       </div>
 
       <!-- Kalendár -->
       <div class="lg:col-span-2">
         <div class="rounded-3xl border border-sage-100 bg-white p-5 sm:p-6">
           <div class="flex items-center justify-between flex-wrap gap-3">
-            <h2 class="font-serif text-2xl text-sage-800">Kalendár</h2>
+            <div class="flex items-center gap-2.5">
+              <span class="grid place-items-center w-9 h-9 rounded-xl bg-terra-500 text-sand-50"><i class="fa-regular fa-calendar"></i></span>
+              <h2 class="font-serif text-2xl text-sage-800">Kalendár</h2>
+            </div>
             <div class="inline-flex rounded-full border border-sage-200 overflow-hidden text-[11px] uppercase tracking-[.12em]">
               <button id="tabMonth" onclick="prepnutPohlad('mesiac')" class="px-4 py-2">Mesiac</button>
               <button id="tabWeek" onclick="prepnutPohlad('tyzden')" class="px-4 py-2">Týždeň</button>
@@ -169,6 +176,7 @@ let HODINY = [];
 let viewMode = 'mesiac';
 let monthOffset = 0;
 let weekOffset = 0;
+let editId = null;
 
 function esc(s){ return (s==null?'':String(s)).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function cap(s){ return s ? s.charAt(0).toUpperCase()+s.slice(1) : s; }
@@ -243,7 +251,41 @@ async function syncGoogle(hodina, action){
   }catch(e){ console.warn(e); setG('Google kalendár: synchronizácia zlyhala (hodina je uložená na webe).','warn'); }
 }
 
-/* ---------- pridať hodinu ---------- */
+/* ---------- pridať / upraviť hodinu ---------- */
+function toLocalInput(iso){
+  const d=new Date(iso); const p=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());
+}
+function upravitHodinu(id){
+  const h=HODINY.find(x=>x.id===id); if(!h) return;
+  editId=id;
+  const f=document.getElementById('addForm');
+  f.nazov.value=h.nazov; f.kedy.value=toLocalInput(h.zaciatok);
+  f.trvanie.value=h.trvanie_min; f.kapacita.value=h.kapacita; f.poznamka.value=h.poznamka||'';
+  document.getElementById('formTitle').textContent='Upraviť hodinu';
+  document.getElementById('formSub').textContent='Zmeny sa prejavia na webe aj v Google kalendári.';
+  document.getElementById('formIcon').innerHTML='<i class="fa-regular fa-pen-to-square"></i>';
+  document.getElementById('submitIcon').className='fa-regular fa-floppy-disk mr-1';
+  document.getElementById('submitLabel').textContent='Uložiť zmeny';
+  document.getElementById('cancelEdit').classList.remove('hidden');
+  document.getElementById('formCard').classList.add('ring-2','ring-terra-300');
+  document.getElementById('addMsg').textContent='';
+  window.scrollTo({top:0, behavior:'smooth'});
+  setTimeout(()=>f.nazov.focus(), 300);
+}
+function zrusitUpravu(){
+  editId=null;
+  const f=document.getElementById('addForm');
+  f.reset(); f.trvanie.value='60'; f.kapacita.value='8';
+  document.getElementById('formTitle').textContent='Pridať hodinu';
+  document.getElementById('formSub').textContent='Nová lekcia sa objaví na webe aj v kalendári nižšie.';
+  document.getElementById('formIcon').innerHTML='<i class="fa-solid fa-plus"></i>';
+  document.getElementById('submitIcon').className='fa-solid fa-plus mr-1';
+  document.getElementById('submitLabel').textContent='Pridať hodinu';
+  document.getElementById('cancelEdit').classList.add('hidden');
+  document.getElementById('formCard').classList.remove('ring-2','ring-terra-300');
+}
+
 document.getElementById('addForm').addEventListener('submit', async (e)=>{
   e.preventDefault();
   const f=e.target, msg=document.getElementById('addMsg');
@@ -254,16 +296,17 @@ document.getElementById('addForm').addEventListener('submit', async (e)=>{
   const poznamka=f.poznamka.value.trim();
   if(!nazov||!kedy){ msg.className='text-sm text-terra-700'; msg.textContent='Vyplňte názov aj dátum.'; return; }
   const iso=new Date(kedy).toISOString();
+  const payload={ nazov, zaciatok:iso, trvanie_min:trvanie, kapacita, poznamka: poznamka||null };
   const btn=f.querySelector('button[type=submit]'); btn.disabled=true;
-  const { data, error } = await window.sb.from('hodiny')
-    .insert({ nazov, zaciatok:iso, trvanie_min:trvanie, kapacita, poznamka: poznamka||null })
-    .select().single();
+  let res;
+  if(editId){ res = await window.sb.from('hodiny').update(payload).eq('id', editId).select().single(); }
+  else { res = await window.sb.from('hodiny').insert(payload).select().single(); }
   btn.disabled=false;
-  if(error){ msg.className='text-sm text-terra-700'; msg.textContent='Chyba: '+error.message; return; }
-  msg.className='text-sm text-sage-600'; msg.textContent='Hodina bola pridaná.';
-  f.nazov.value=''; f.poznamka.value='';
+  if(res.error){ msg.className='text-sm text-terra-700'; msg.textContent='Chyba: '+res.error.message; return; }
+  msg.className='text-sm text-sage-600'; msg.textContent = editId ? 'Zmeny boli uložené.' : 'Hodina bola pridaná.';
+  zrusitUpravu();
   setTimeout(()=>{ msg.textContent=''; }, 2500);
-  await syncGoogle(data, 'upsert');
+  await syncGoogle(res.data, 'upsert');
   nacitatHodiny();
 });
 
@@ -391,6 +434,7 @@ function renderList(){
       </div>
       <div class="mt-4 flex flex-wrap gap-2">
         <button onclick="ukazatObjednanych('${r.id}', this)" class="rounded-full border border-sage-200 text-sage-700 px-4 py-2 text-[11px] uppercase tracking-[.12em] hover:bg-sage-50 transition"><i class="fa-regular fa-user mr-1"></i> Objednaní (${obs})</button>
+        <button onclick="upravitHodinu('${r.id}')" class="rounded-full border border-sage-200 text-sage-700 px-4 py-2 text-[11px] uppercase tracking-[.12em] hover:bg-sage-50 transition"><i class="fa-regular fa-pen-to-square mr-1"></i> Upraviť</button>
         <button onclick="prepnutZrusene('${r.id}', ${r.zrusene?'false':'true'})" class="rounded-full border border-sage-200 text-sage-700 px-4 py-2 text-[11px] uppercase tracking-[.12em] hover:bg-sage-50 transition">${r.zrusene?'Obnoviť':'Zrušiť'}</button>
         <button onclick="zmazatHodinu('${r.id}')" class="rounded-full border border-terra-200 text-terra-700 px-4 py-2 text-[11px] uppercase tracking-[.12em] hover:bg-terra-50 transition"><i class="fa-regular fa-trash-can mr-1"></i> Zmazať</button>
       </div>

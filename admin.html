@@ -87,8 +87,8 @@ tailwind.config = {
     </div>
   </header>
 
-  <main class="mx-auto max-w-6xl px-5 sm:px-8 py-8 grid gap-8 lg:grid-cols-5">
-    <!-- Pridať hodinu -->
+  <!-- Horná časť: formulár + zoznam -->
+  <main class="mx-auto max-w-6xl px-5 sm:px-8 pt-8 grid gap-8 lg:grid-cols-5">
     <div class="lg:col-span-2">
       <div class="rounded-3xl border border-sage-100 bg-white p-6 lg:sticky lg:top-24">
         <h2 class="font-serif text-2xl text-sage-800">Pridať hodinu</h2>
@@ -114,45 +114,41 @@ tailwind.config = {
             <i class="fa-solid fa-plus mr-1"></i> Pridať hodinu
           </button>
           <p id="addMsg" class="text-sm min-h-[1.2em]"></p>
+          <p id="gStatus" class="text-xs min-h-[1.1em]"></p>
         </form>
       </div>
     </div>
 
-    <!-- Rozvrh -->
     <div class="lg:col-span-3">
-      <div class="flex items-center justify-between flex-wrap gap-3">
-        <h2 class="font-serif text-2xl text-sage-800">Rozvrh hodín</h2>
-        <div class="flex items-center gap-2">
-          <div class="inline-flex rounded-full border border-sage-200 overflow-hidden text-[11px] uppercase tracking-[.12em]">
-            <button id="tabCal" onclick="prepnutPohlad('kalendar')" class="px-4 py-2">Kalendár</button>
-            <button id="tabList" onclick="prepnutPohlad('zoznam')" class="px-4 py-2">Zoznam</button>
-          </div>
-          <button onclick="nacitatHodiny()" title="Obnoviť" class="grid place-items-center w-9 h-9 rounded-full border border-sage-200 text-sage-600 hover:bg-sage-50"><i class="fa-solid fa-rotate"></i></button>
-        </div>
+      <div class="flex items-center justify-between">
+        <h2 class="font-serif text-2xl text-sage-800">Vypísané hodiny</h2>
+        <button onclick="nacitatHodiny()" title="Obnoviť" class="grid place-items-center w-9 h-9 rounded-full border border-sage-200 text-sage-600 hover:bg-sage-50"><i class="fa-solid fa-rotate"></i></button>
       </div>
-      <p id="gStatus" class="mt-2 text-xs min-h-[1.1em]"></p>
-
-      <!-- Kalendár -->
-      <div id="calView" class="mt-3">
-        <div class="flex items-center justify-between mb-3">
-          <button onclick="posunTyzden(-1)" class="grid place-items-center w-9 h-9 rounded-full border border-sage-200 text-sage-700 hover:bg-sage-50"><i class="fa-solid fa-chevron-left"></i></button>
-          <div class="text-center">
-            <p id="weekLabel" class="font-serif text-lg text-sage-800"></p>
-            <button onclick="posunTyzden(0)" class="text-xs text-terra-600 hover:underline">Dnešný týždeň</button>
-          </div>
-          <button onclick="posunTyzden(1)" class="grid place-items-center w-9 h-9 rounded-full border border-sage-200 text-sage-700 hover:bg-sage-50"><i class="fa-solid fa-chevron-right"></i></button>
-        </div>
-        <div class="overflow-x-auto pb-2">
-          <div id="calGrid" class="grid grid-cols-7 gap-2 min-w-[780px]"></div>
-        </div>
-      </div>
-
-      <!-- Zoznam -->
-      <div id="listView" class="mt-3 hidden">
-        <div id="list" class="grid gap-4"></div>
-      </div>
+      <div id="list" class="mt-5 grid gap-4"></div>
     </div>
   </main>
+
+  <!-- Dolná časť: kalendár cez celú šírku -->
+  <section class="mx-auto max-w-6xl px-5 sm:px-8 py-10">
+    <div class="rounded-3xl border border-sage-100 bg-white p-5 sm:p-6">
+      <div class="flex items-center justify-between flex-wrap gap-3">
+        <h2 class="font-serif text-2xl text-sage-800">Kalendár</h2>
+        <div class="inline-flex rounded-full border border-sage-200 overflow-hidden text-[11px] uppercase tracking-[.12em]">
+          <button id="tabMonth" onclick="prepnutPohlad('mesiac')" class="px-4 py-2">Mesiac</button>
+          <button id="tabWeek" onclick="prepnutPohlad('tyzden')" class="px-4 py-2">Týždeň</button>
+        </div>
+      </div>
+      <div class="mt-4 flex items-center justify-between">
+        <button onclick="posun(-1)" aria-label="Predchádzajúce" class="grid place-items-center w-9 h-9 rounded-full border border-sage-200 text-sage-700 hover:bg-sage-50"><i class="fa-solid fa-chevron-left"></i></button>
+        <div class="text-center">
+          <p id="periodLabel" class="font-serif text-xl text-sage-800"></p>
+          <button onclick="posun(0)" class="text-xs text-terra-600 hover:underline">Dnes</button>
+        </div>
+        <button onclick="posun(1)" aria-label="Nasledujúce" class="grid place-items-center w-9 h-9 rounded-full border border-sage-200 text-sage-700 hover:bg-sage-50"><i class="fa-solid fa-chevron-right"></i></button>
+      </div>
+      <div id="calWrap" class="mt-5"></div>
+    </div>
+  </section>
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.6/dist/umd/supabase.min.js"></script>
@@ -161,10 +157,12 @@ tailwind.config = {
 const ADMIN_EMAIL = 'admin@jogazvolen.sk';
 
 let HODINY = [];
+let viewMode = 'mesiac';
+let monthOffset = 0;
 let weekOffset = 0;
-let viewMode = 'kalendar';
 
 function esc(s){ return (s==null?'':String(s)).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function cap(s){ return s ? s.charAt(0).toUpperCase()+s.slice(1) : s; }
 function fmtDT(iso){ return new Date(iso).toLocaleString('sk-SK',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}); }
 function hTime(iso){ return new Date(iso).toLocaleTimeString('sk-SK',{hour:'2-digit',minute:'2-digit'}); }
 function dKeyOf(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
@@ -182,12 +180,15 @@ function showPanel(){ document.getElementById('loginView').classList.add('hidden
 
 function prepnutPohlad(m){
   viewMode=m;
-  document.getElementById('calView').classList.toggle('hidden', m!=='kalendar');
-  document.getElementById('listView').classList.toggle('hidden', m!=='zoznam');
   const on='bg-terra-600 text-sand-50', off='text-sage-700';
-  const c=document.getElementById('tabCal'), l=document.getElementById('tabList');
-  c.className='px-4 py-2 '+(m==='kalendar'?on:off);
-  l.className='px-4 py-2 '+(m==='zoznam'?on:off);
+  document.getElementById('tabMonth').className='px-4 py-2 '+(m==='mesiac'?on:off);
+  document.getElementById('tabWeek').className='px-4 py-2 '+(m==='tyzden'?on:off);
+  renderCalendar();
+}
+function posun(delta){
+  if(viewMode==='mesiac'){ monthOffset = delta===0?0:monthOffset+delta; }
+  else { weekOffset = delta===0?0:weekOffset+delta; }
+  renderCalendar();
 }
 
 /* ---------- prihlásenie ---------- */
@@ -213,7 +214,7 @@ async function zmenitHeslo(){
 /* ---------- Google synchronizácia ---------- */
 function setG(msg, kind){
   const el=document.getElementById('gStatus'); if(!el) return;
-  el.className='mt-2 text-xs min-h-[1.1em] '+(kind==='err'?'text-terra-700':(kind==='warn'?'text-sand-700':'text-sage-600'));
+  el.className='text-xs min-h-[1.1em] '+(kind==='err'?'text-terra-700':(kind==='warn'?'text-terra-600':'text-sage-600'));
   el.innerHTML = msg;
   if(msg){ clearTimeout(setG._t); setG._t=setTimeout(()=>{ el.innerHTML=''; }, 6000); }
 }
@@ -265,46 +266,94 @@ async function nacitatHodiny(){
     .order('zaciatok', { ascending: true });
   if(error){ document.getElementById('list').innerHTML='<p class="text-terra-700 text-sm">Chyba: '+esc(error.message)+'</p>'; return; }
   HODINY = data || [];
-  renderCalendar();
   renderList();
+  renderCalendar();
 }
 
-/* ---------- kalendár (týždeň) ---------- */
+/* ========== KALENDÁR ========== */
 function mondayOf(offset){
   const n=new Date(); const d=new Date(n.getFullYear(), n.getMonth(), n.getDate());
   const dow=(d.getDay()+6)%7; d.setDate(d.getDate()-dow+offset*7); return d;
 }
-function posunTyzden(delta){ weekOffset = (delta===0) ? 0 : weekOffset+delta; renderCalendar(); }
+function groupByDay(){
+  const by={}; HODINY.forEach(h=>{ (by[dKey(h.zaciatok)]=by[dKey(h.zaciatok)]||[]).push(h); }); return by;
+}
 
-function calCard(h){
+function renderCalendar(){
+  if(!document.getElementById('calWrap')) return;
+  if(viewMode==='mesiac') renderMonth(); else renderWeek();
+}
+
+/* ----- mesiac ----- */
+function monthChip(h){
+  const obs=obsadenychZ(h); const plne=obs>=h.kapacita;
+  const bg = h.zrusene ? 'bg-sage-100 text-sage-400 line-through' : (plne ? 'bg-terra-100 text-terra-800' : 'bg-sage-100 text-sage-800');
+  return `<button onclick="skocNaHodinu('${h.id}')" title="${esc(h.nazov)} · ${hTime(h.zaciatok)} · ${obs}/${h.kapacita}" class="block w-full text-left truncate rounded px-1.5 py-0.5 text-[10px] leading-tight ${bg} hover:ring-1 hover:ring-terra-300">
+    <span class="font-medium">${hTime(h.zaciatok)}</span> ${esc(h.nazov)}</button>`;
+}
+function renderMonth(){
+  const wrap=document.getElementById('calWrap');
+  const n=new Date(); const first=new Date(n.getFullYear(), n.getMonth()+monthOffset, 1);
+  const month=first.getMonth();
+  const last=new Date(first.getFullYear(), first.getMonth()+1, 0);
+  const start=new Date(first); start.setDate(1-((first.getDay()+6)%7));
+  const by=groupByDay(); const todayKey=dKeyOf(new Date());
+  const dayNames=['Po','Ut','St','Št','Pi','So','Ne'];
+  let cells=''; const d=new Date(start);
+  while(true){
+    const k=dKeyOf(d); const inMonth=d.getMonth()===month; const isToday=k===todayKey;
+    const list=(by[k]||[]); const shown=list.slice(0,3); const extra=list.length-shown.length;
+    cells += `<div class="min-h-[92px] sm:min-h-[104px] rounded-lg border ${isToday?'border-terra-300':'border-sage-100'} ${inMonth?'bg-white':'bg-sage-50/50'} p-1.5">
+      <p class="text-xs text-right ${isToday?'text-terra-600 font-semibold':(inMonth?'text-sage-600':'text-sage-300')}">${d.getDate()}</p>
+      <div class="mt-1 grid gap-1">
+        ${shown.map(monthChip).join('')}
+        ${extra>0?`<button onclick="otvorDen('${k}')" class="text-[10px] text-sage-500 hover:text-terra-600 text-left pl-1">+${extra} ďalšie</button>`:''}
+      </div>
+    </div>`;
+    d.setDate(d.getDate()+1);
+    if(d>last && ((d.getDay()+6)%7)===0) break;
+  }
+  wrap.innerHTML =
+    `<div class="grid grid-cols-7 gap-1 mb-1">${dayNames.map(x=>`<p class="text-[11px] uppercase tracking-wider text-sage-500 text-center">${x}</p>`).join('')}</div>
+     <div class="grid grid-cols-7 gap-1">${cells}</div>`;
+  document.getElementById('periodLabel').textContent = cap(first.toLocaleDateString('sk-SK',{month:'long',year:'numeric'}));
+}
+function otvorDen(k){
+  const p=k.split('-').map(Number); const target=new Date(p[0],p[1]-1,p[2]);
+  const curMon=mondayOf(0); const tgt=new Date(target); tgt.setDate(target.getDate()-((target.getDay()+6)%7));
+  weekOffset=Math.round((tgt-curMon)/(7*86400000));
+  prepnutPohlad('tyzden');
+}
+
+/* ----- týždeň ----- */
+function weekCard(h){
   const obs=obsadenychZ(h); const plne=obs>=h.kapacita; const past=new Date(h.zaciatok).getTime()<Date.now();
   const bg = h.zrusene ? 'bg-sage-100 text-sage-400 line-through' : (plne ? 'bg-terra-100' : 'bg-sage-50');
   return `<button onclick="skocNaHodinu('${h.id}')" class="w-full text-left rounded-xl px-2.5 py-2 ${bg} ${past?'opacity-60':''} hover:ring-1 hover:ring-terra-300 transition">
     <span class="block text-[12px] font-medium text-sage-800 leading-tight">${hTime(h.zaciatok)}</span>
-    <span class="block text-[12px] text-sage-700 leading-tight truncate">${esc(h.nazov)}</span>
+    <span class="block text-[12px] text-sage-700 leading-snug">${esc(h.nazov)}</span>
     <span class="block text-[11px] ${plne?'text-terra-700':'text-sage-500'}">${obs}/${h.kapacita}</span>
   </button>`;
 }
-function renderCalendar(){
-  const grid=document.getElementById('calGrid'); if(!grid) return;
+function renderWeek(){
+  const wrap=document.getElementById('calWrap');
   const monday=mondayOf(weekOffset);
   const dayNames=['Po','Ut','St','Št','Pi','So','Ne'];
-  const byDay={}; HODINY.forEach(h=>{ (byDay[dKey(h.zaciatok)]=byDay[dKey(h.zaciatok)]||[]).push(h); });
-  const todayKey=dKeyOf(new Date());
-  const days=[]; for(let i=0;i<7;i++){ const d=new Date(monday); d.setDate(monday.getDate()+i); days.push(d); }
-  grid.innerHTML = days.map((d,i)=>{
-    const k=dKeyOf(d); const list=(byDay[k]||[]); const isToday=k===todayKey;
-    return `<div class="rounded-2xl border ${isToday?'border-terra-300 bg-terra-50/40':'border-sage-100 bg-white'} p-2.5 min-h-[130px]">
-      <p class="text-[11px] uppercase tracking-wider ${isToday?'text-terra-600':'text-sage-500'}">${dayNames[i]} <span class="text-sage-400">${d.getDate()}.${d.getMonth()+1}.</span></p>
-      <div class="mt-2 grid gap-1.5">${list.map(calCard).join('') || '<p class="text-[11px] text-sage-300 pt-2">—</p>'}</div>
+  const by=groupByDay(); const todayKey=dKeyOf(new Date());
+  const days=[]; for(let i=0;i<7;i++){ const dd=new Date(monday); dd.setDate(monday.getDate()+i); days.push(dd); }
+  const cols=days.map((dd,i)=>{
+    const k=dKeyOf(dd); const list=(by[k]||[]); const isToday=k===todayKey;
+    return `<div class="rounded-2xl border ${isToday?'border-terra-300 bg-terra-50/40':'border-sage-100 bg-white'} p-2.5 min-h-[150px]">
+      <p class="text-[11px] uppercase tracking-wider ${isToday?'text-terra-600':'text-sage-500'}">${dayNames[i]} <span class="text-sage-400">${dd.getDate()}.${dd.getMonth()+1}.</span></p>
+      <div class="mt-2 grid gap-1.5">${list.map(weekCard).join('') || '<p class="text-[11px] text-sage-300 pt-2">—</p>'}</div>
     </div>`;
   }).join('');
+  wrap.innerHTML = `<div class="overflow-x-auto pb-2"><div class="grid grid-cols-7 gap-2 min-w-[780px]">${cols}</div></div>`;
   const sun=new Date(monday); sun.setDate(monday.getDate()+6);
-  document.getElementById('weekLabel').textContent = monday.getDate()+'.'+(monday.getMonth()+1)+'. – '+sun.getDate()+'.'+(sun.getMonth()+1)+'. '+sun.getFullYear();
+  document.getElementById('periodLabel').textContent = monday.getDate()+'.'+(monday.getMonth()+1)+'. – '+sun.getDate()+'.'+(sun.getMonth()+1)+'. '+sun.getFullYear();
 }
 
 function skocNaHodinu(id){
-  prepnutPohlad('zoznam');
   const row=document.querySelector(`[data-row="${id}"]`);
   if(row){ row.scrollIntoView({behavior:'smooth', block:'center'}); row.classList.remove('row-flash'); void row.offsetWidth; row.classList.add('row-flash'); }
 }

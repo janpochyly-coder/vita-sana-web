@@ -87,68 +87,77 @@ tailwind.config = {
     </div>
   </header>
 
-  <!-- Horná časť: formulár + zoznam -->
-  <main class="mx-auto max-w-6xl px-5 sm:px-8 pt-8 grid gap-8 lg:grid-cols-5">
-    <div class="lg:col-span-2">
-      <div class="rounded-3xl border border-sage-100 bg-white p-6 lg:sticky lg:top-24">
-        <h2 class="font-serif text-2xl text-sage-800">Pridať hodinu</h2>
-        <form id="addForm" class="mt-5 grid gap-3">
-          <label class="text-xs uppercase tracking-[.14em] text-sage-500">Názov hodiny
-            <input name="nazov" required placeholder="napr. Power joga" class="mt-1 w-full rounded-xl border border-sage-200 bg-white px-4 py-3 text-sm text-sage-800 focus:border-terra-500 focus:outline-none">
-          </label>
-          <label class="text-xs uppercase tracking-[.14em] text-sage-500">Dátum a čas
-            <input name="kedy" type="datetime-local" required class="mt-1 w-full rounded-xl border border-sage-200 bg-white px-4 py-3 text-sm text-sage-800 focus:border-terra-500 focus:outline-none">
-          </label>
-          <div class="grid grid-cols-2 gap-3">
-            <label class="text-xs uppercase tracking-[.14em] text-sage-500">Trvanie (min)
-              <input name="trvanie" type="number" min="5" step="5" value="60" required class="mt-1 w-full rounded-xl border border-sage-200 bg-white px-4 py-3 text-sm text-sage-800 focus:border-terra-500 focus:outline-none">
-            </label>
-            <label class="text-xs uppercase tracking-[.14em] text-sage-500">Kapacita
-              <input name="kapacita" type="number" min="1" step="1" value="8" required class="mt-1 w-full rounded-xl border border-sage-200 bg-white px-4 py-3 text-sm text-sage-800 focus:border-terra-500 focus:outline-none">
-            </label>
-          </div>
-          <label class="text-xs uppercase tracking-[.14em] text-sage-500">Poznámka (nepovinné)
-            <textarea name="poznamka" rows="2" placeholder="napr. prineste si uterák" class="mt-1 w-full rounded-xl border border-sage-200 bg-white px-4 py-3 text-sm text-sage-800 focus:border-terra-500 focus:outline-none"></textarea>
-          </label>
-          <button type="submit" class="mt-1 rounded-full bg-terra-600 hover:bg-terra-700 text-sand-50 px-6 py-3 text-[12px] uppercase tracking-[.16em] transition">
+  <main class="mx-auto max-w-7xl px-5 sm:px-8 py-8 grid gap-8">
+
+    <!-- HLAVNÁ ČASŤ: Pridať hodinu -->
+    <div class="rounded-3xl border border-sage-100 bg-white p-6 sm:p-8 shadow-sm shadow-sage-900/5">
+      <div class="flex items-center gap-3">
+        <span class="grid place-items-center w-11 h-11 rounded-2xl bg-terra-600 text-sand-50 text-lg"><i class="fa-solid fa-plus"></i></span>
+        <div>
+          <h2 class="font-serif text-3xl text-sage-800 leading-none">Pridať hodinu</h2>
+          <p class="mt-1 text-sm text-sage-500">Nová lekcia sa objaví na webe aj v kalendári nižšie.</p>
+        </div>
+      </div>
+      <form id="addForm" class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <label class="text-xs uppercase tracking-[.14em] text-sage-500 lg:col-span-2">Názov hodiny
+          <input name="nazov" required placeholder="napr. Power joga" class="mt-1 w-full rounded-xl border border-sage-200 bg-white px-4 py-3 text-sm text-sage-800 focus:border-terra-500 focus:outline-none">
+        </label>
+        <label class="text-xs uppercase tracking-[.14em] text-sage-500 lg:col-span-2">Dátum a čas
+          <input name="kedy" type="datetime-local" required class="mt-1 w-full rounded-xl border border-sage-200 bg-white px-4 py-3 text-sm text-sage-800 focus:border-terra-500 focus:outline-none">
+        </label>
+        <label class="text-xs uppercase tracking-[.14em] text-sage-500">Trvanie (min)
+          <input name="trvanie" type="number" min="5" step="5" value="60" required class="mt-1 w-full rounded-xl border border-sage-200 bg-white px-4 py-3 text-sm text-sage-800 focus:border-terra-500 focus:outline-none">
+        </label>
+        <label class="text-xs uppercase tracking-[.14em] text-sage-500">Kapacita
+          <input name="kapacita" type="number" min="1" step="1" value="8" required class="mt-1 w-full rounded-xl border border-sage-200 bg-white px-4 py-3 text-sm text-sage-800 focus:border-terra-500 focus:outline-none">
+        </label>
+        <label class="text-xs uppercase tracking-[.14em] text-sage-500 sm:col-span-2">Poznámka (nepovinné)
+          <input name="poznamka" placeholder="napr. prineste si uterák" class="mt-1 w-full rounded-xl border border-sage-200 bg-white px-4 py-3 text-sm text-sage-800 focus:border-terra-500 focus:outline-none">
+        </label>
+        <div class="sm:col-span-2 lg:col-span-4 flex flex-wrap items-center gap-4">
+          <button type="submit" class="rounded-full bg-terra-600 hover:bg-terra-700 text-sand-50 px-8 py-3.5 text-[12px] uppercase tracking-[.18em] transition">
             <i class="fa-solid fa-plus mr-1"></i> Pridať hodinu
           </button>
-          <p id="addMsg" class="text-sm min-h-[1.2em]"></p>
-          <p id="gStatus" class="text-xs min-h-[1.1em]"></p>
-        </form>
-      </div>
+          <p id="addMsg" class="text-sm"></p>
+          <p id="gStatus" class="text-xs"></p>
+        </div>
+      </form>
     </div>
 
-    <div class="lg:col-span-3">
-      <div class="flex items-center justify-between">
-        <h2 class="font-serif text-2xl text-sage-800">Vypísané hodiny</h2>
-        <button onclick="nacitatHodiny()" title="Obnoviť" class="grid place-items-center w-9 h-9 rounded-full border border-sage-200 text-sage-600 hover:bg-sage-50"><i class="fa-solid fa-rotate"></i></button>
+    <!-- Zoznam + Kalendár vedľa seba -->
+    <div class="grid gap-8 lg:grid-cols-3 items-start">
+      <!-- Zoznam -->
+      <div class="lg:col-span-1">
+        <div class="flex items-center justify-between">
+          <h2 class="font-serif text-2xl text-sage-800">Vypísané hodiny</h2>
+          <button onclick="nacitatHodiny()" title="Obnoviť" class="grid place-items-center w-9 h-9 rounded-full border border-sage-200 text-sage-600 hover:bg-sage-50"><i class="fa-solid fa-rotate"></i></button>
+        </div>
+        <div id="list" class="mt-5 grid gap-4"></div>
       </div>
-      <div id="list" class="mt-5 grid gap-4"></div>
+
+      <!-- Kalendár -->
+      <div class="lg:col-span-2">
+        <div class="rounded-3xl border border-sage-100 bg-white p-5 sm:p-6">
+          <div class="flex items-center justify-between flex-wrap gap-3">
+            <h2 class="font-serif text-2xl text-sage-800">Kalendár</h2>
+            <div class="inline-flex rounded-full border border-sage-200 overflow-hidden text-[11px] uppercase tracking-[.12em]">
+              <button id="tabMonth" onclick="prepnutPohlad('mesiac')" class="px-4 py-2">Mesiac</button>
+              <button id="tabWeek" onclick="prepnutPohlad('tyzden')" class="px-4 py-2">Týždeň</button>
+            </div>
+          </div>
+          <div class="mt-4 flex items-center justify-between">
+            <button onclick="posun(-1)" aria-label="Predchádzajúce" class="grid place-items-center w-9 h-9 rounded-full border border-sage-200 text-sage-700 hover:bg-sage-50"><i class="fa-solid fa-chevron-left"></i></button>
+            <div class="text-center">
+              <p id="periodLabel" class="font-serif text-xl text-sage-800"></p>
+              <button onclick="posun(0)" class="text-xs text-terra-600 hover:underline">Dnes</button>
+            </div>
+            <button onclick="posun(1)" aria-label="Nasledujúce" class="grid place-items-center w-9 h-9 rounded-full border border-sage-200 text-sage-700 hover:bg-sage-50"><i class="fa-solid fa-chevron-right"></i></button>
+          </div>
+          <div id="calWrap" class="mt-5"></div>
+        </div>
+      </div>
     </div>
   </main>
-
-  <!-- Dolná časť: kalendár cez celú šírku -->
-  <section class="mx-auto max-w-6xl px-5 sm:px-8 py-10">
-    <div class="rounded-3xl border border-sage-100 bg-white p-5 sm:p-6">
-      <div class="flex items-center justify-between flex-wrap gap-3">
-        <h2 class="font-serif text-2xl text-sage-800">Kalendár</h2>
-        <div class="inline-flex rounded-full border border-sage-200 overflow-hidden text-[11px] uppercase tracking-[.12em]">
-          <button id="tabMonth" onclick="prepnutPohlad('mesiac')" class="px-4 py-2">Mesiac</button>
-          <button id="tabWeek" onclick="prepnutPohlad('tyzden')" class="px-4 py-2">Týždeň</button>
-        </div>
-      </div>
-      <div class="mt-4 flex items-center justify-between">
-        <button onclick="posun(-1)" aria-label="Predchádzajúce" class="grid place-items-center w-9 h-9 rounded-full border border-sage-200 text-sage-700 hover:bg-sage-50"><i class="fa-solid fa-chevron-left"></i></button>
-        <div class="text-center">
-          <p id="periodLabel" class="font-serif text-xl text-sage-800"></p>
-          <button onclick="posun(0)" class="text-xs text-terra-600 hover:underline">Dnes</button>
-        </div>
-        <button onclick="posun(1)" aria-label="Nasledujúce" class="grid place-items-center w-9 h-9 rounded-full border border-sage-200 text-sage-700 hover:bg-sage-50"><i class="fa-solid fa-chevron-right"></i></button>
-      </div>
-      <div id="calWrap" class="mt-5"></div>
-    </div>
-  </section>
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.6/dist/umd/supabase.min.js"></script>

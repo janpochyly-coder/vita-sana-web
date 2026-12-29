@@ -34,8 +34,9 @@ tailwind.config = {
   html.dark body{background-color:#10140d;color:#e7e3d4}
   html.dark .bg-white{background-color:#1b2219}
   html.dark .bg-sand-50{background-color:#10140d}
-  html.dark .bg-sage-50{background-color:#1b2219}
+  html.dark .bg-sage-50{background-color:#141a0f}
   html.dark .bg-sage-100{background-color:#242d1f}
+  html.dark .bg-terra-100{background-color:#2c201b}
   html.dark .text-sage-800{color:#eef3e3}
   html.dark .text-sage-700{color:#d3dbc4}
   html.dark .text-sage-600{color:#a6b58d}
@@ -43,6 +44,8 @@ tailwind.config = {
   html.dark .border-sage-100{border-color:rgba(238,243,227,.08)}
   html.dark .border-sage-200{border-color:rgba(238,243,227,.14)}
   html.dark input,html.dark textarea{background-color:#141a0f;color:#e7e3d4}
+  .row-flash{animation:rowflash 1.6s ease}
+  @keyframes rowflash{0%{box-shadow:0 0 0 3px rgba(201,118,90,.5)}100%{box-shadow:0 0 0 0 rgba(201,118,90,0)}}
 </style>
 </head>
 <body class="font-sans text-sage-800 antialiased">
@@ -71,7 +74,7 @@ tailwind.config = {
 <!-- ====== PANEL ====== -->
 <section id="panelView" class="hidden">
   <header class="border-b border-sage-100 bg-sand-50/90 sticky top-0 z-30 backdrop-blur">
-    <div class="mx-auto max-w-5xl px-5 sm:px-8 py-4 flex items-center justify-between gap-3">
+    <div class="mx-auto max-w-6xl px-5 sm:px-8 py-4 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <span class="font-serif text-xl text-sage-800">Vita Sana</span>
         <span class="text-[11px] uppercase tracking-[.2em] text-terra-600">Administrácia</span>
@@ -84,7 +87,7 @@ tailwind.config = {
     </div>
   </header>
 
-  <main class="mx-auto max-w-5xl px-5 sm:px-8 py-8 grid gap-8 lg:grid-cols-5">
+  <main class="mx-auto max-w-6xl px-5 sm:px-8 py-8 grid gap-8 lg:grid-cols-5">
     <!-- Pridať hodinu -->
     <div class="lg:col-span-2">
       <div class="rounded-3xl border border-sage-100 bg-white p-6 lg:sticky lg:top-24">
@@ -115,13 +118,39 @@ tailwind.config = {
       </div>
     </div>
 
-    <!-- Zoznam hodín -->
+    <!-- Rozvrh -->
     <div class="lg:col-span-3">
-      <div class="flex items-center justify-between">
-        <h2 class="font-serif text-2xl text-sage-800">Vypísané hodiny</h2>
-        <button onclick="nacitatHodiny()" class="text-sm text-sage-600 hover:text-terra-600"><i class="fa-solid fa-rotate mr-1"></i> Obnoviť</button>
+      <div class="flex items-center justify-between flex-wrap gap-3">
+        <h2 class="font-serif text-2xl text-sage-800">Rozvrh hodín</h2>
+        <div class="flex items-center gap-2">
+          <div class="inline-flex rounded-full border border-sage-200 overflow-hidden text-[11px] uppercase tracking-[.12em]">
+            <button id="tabCal" onclick="prepnutPohlad('kalendar')" class="px-4 py-2">Kalendár</button>
+            <button id="tabList" onclick="prepnutPohlad('zoznam')" class="px-4 py-2">Zoznam</button>
+          </div>
+          <button onclick="nacitatHodiny()" title="Obnoviť" class="grid place-items-center w-9 h-9 rounded-full border border-sage-200 text-sage-600 hover:bg-sage-50"><i class="fa-solid fa-rotate"></i></button>
+        </div>
       </div>
-      <div id="list" class="mt-5 grid gap-4"></div>
+      <p id="gStatus" class="mt-2 text-xs min-h-[1.1em]"></p>
+
+      <!-- Kalendár -->
+      <div id="calView" class="mt-3">
+        <div class="flex items-center justify-between mb-3">
+          <button onclick="posunTyzden(-1)" class="grid place-items-center w-9 h-9 rounded-full border border-sage-200 text-sage-700 hover:bg-sage-50"><i class="fa-solid fa-chevron-left"></i></button>
+          <div class="text-center">
+            <p id="weekLabel" class="font-serif text-lg text-sage-800"></p>
+            <button onclick="posunTyzden(0)" class="text-xs text-terra-600 hover:underline">Dnešný týždeň</button>
+          </div>
+          <button onclick="posunTyzden(1)" class="grid place-items-center w-9 h-9 rounded-full border border-sage-200 text-sage-700 hover:bg-sage-50"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+        <div class="overflow-x-auto pb-2">
+          <div id="calGrid" class="grid grid-cols-7 gap-2 min-w-[780px]"></div>
+        </div>
+      </div>
+
+      <!-- Zoznam -->
+      <div id="listView" class="mt-3 hidden">
+        <div id="list" class="grid gap-4"></div>
+      </div>
     </div>
   </main>
 </section>
@@ -130,19 +159,36 @@ tailwind.config = {
 <script src="vita-supa.js"></script>
 <script>
 const ADMIN_EMAIL = 'admin@jogazvolen.sk';
-const TZ = 'Europe/Bratislava';
+
+let HODINY = [];
+let weekOffset = 0;
+let viewMode = 'kalendar';
 
 function esc(s){ return (s==null?'':String(s)).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function fmtDT(iso){ return new Date(iso).toLocaleString('sk-SK',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit',timeZone:TZ}); }
+function fmtDT(iso){ return new Date(iso).toLocaleString('sk-SK',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}); }
+function hTime(iso){ return new Date(iso).toLocaleTimeString('sk-SK',{hour:'2-digit',minute:'2-digit'}); }
+function dKeyOf(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function dKey(iso){ return dKeyOf(new Date(iso)); }
+function obsadenychZ(r){ return (r.objednavky && r.objednavky[0] && r.objednavky[0].count) || 0; }
 
 /* ---------- tmavý režim ---------- */
 function updateThemeIcon(){ const on=document.documentElement.classList.contains('dark'); var i=document.getElementById('themeIcon'); if(i) i.className='fa-solid '+(on?'fa-sun':'fa-moon'); }
 function toggleTheme(){ const on=document.documentElement.classList.toggle('dark'); try{localStorage.setItem('theme',on?'dark':'light');}catch(e){} updateThemeIcon(); }
 updateThemeIcon();
 
-/* ---------- prepínanie pohľadov ---------- */
+/* ---------- pohľady ---------- */
 function showLogin(){ document.getElementById('loginView').classList.remove('hidden'); document.getElementById('panelView').classList.add('hidden'); }
-function showPanel(){ document.getElementById('loginView').classList.add('hidden'); document.getElementById('panelView').classList.remove('hidden'); nacitatHodiny(); }
+function showPanel(){ document.getElementById('loginView').classList.add('hidden'); document.getElementById('panelView').classList.remove('hidden'); prepnutPohlad(viewMode); nacitatHodiny(); }
+
+function prepnutPohlad(m){
+  viewMode=m;
+  document.getElementById('calView').classList.toggle('hidden', m!=='kalendar');
+  document.getElementById('listView').classList.toggle('hidden', m!=='zoznam');
+  const on='bg-terra-600 text-sand-50', off='text-sage-700';
+  const c=document.getElementById('tabCal'), l=document.getElementById('tabList');
+  c.className='px-4 py-2 '+(m==='kalendar'?on:off);
+  l.className='px-4 py-2 '+(m==='zoznam'?on:off);
+}
 
 /* ---------- prihlásenie ---------- */
 document.getElementById('loginForm').addEventListener('submit', async (e)=>{
@@ -155,15 +201,36 @@ document.getElementById('loginForm').addEventListener('submit', async (e)=>{
   if(error){ msg.textContent='Nesprávne heslo.'; document.getElementById('pwd').select(); return; }
   document.getElementById('pwd').value='';
 });
-
 async function odhlasit(){ await window.sb.auth.signOut(); showLogin(); }
-
 async function zmenitHeslo(){
   const np = prompt('Zadajte nové heslo (aspoň 8 znakov):');
   if(np===null) return;
   if(np.length < 8){ alert('Heslo musí mať aspoň 8 znakov.'); return; }
   const { error } = await window.sb.auth.updateUser({ password: np });
   alert(error ? ('Nepodarilo sa zmeniť heslo: '+error.message) : 'Heslo bolo zmenené.');
+}
+
+/* ---------- Google synchronizácia ---------- */
+function setG(msg, kind){
+  const el=document.getElementById('gStatus'); if(!el) return;
+  el.className='mt-2 text-xs min-h-[1.1em] '+(kind==='err'?'text-terra-700':(kind==='warn'?'text-sand-700':'text-sage-600'));
+  el.innerHTML = msg;
+  if(msg){ clearTimeout(setG._t); setG._t=setTimeout(()=>{ el.innerHTML=''; }, 6000); }
+}
+async function syncGoogle(hodina, action){
+  try{
+    const { data, error } = await window.sb.functions.invoke('google-sync', { body:{ action:action||'upsert', hodina } });
+    if(error){ setG('Google kalendár: synchronizácia zlyhala (hodina je uložená na webe).','warn'); return; }
+    if(data && data.error){
+      if(data.error==='not_configured'){ setG('<i class="fa-brands fa-google mr-1"></i>Google kalendár ešte nie je nastavený — hodina je uložená na webe.','warn'); return; }
+      setG('Google kalendár: synchronizácia zlyhala (hodina je uložená na webe).','warn');
+      console.warn('google-sync', data); return;
+    }
+    if(action!=='delete' && data && ('google_event_id' in data) && data.google_event_id !== hodina.google_event_id){
+      await window.sb.from('hodiny').update({ google_event_id: data.google_event_id }).eq('id', hodina.id);
+    }
+    setG('<i class="fa-regular fa-circle-check mr-1"></i>Zapísané aj do Google kalendára.','ok');
+  }catch(e){ console.warn(e); setG('Google kalendár: synchronizácia zlyhala (hodina je uložená na webe).','warn'); }
 }
 
 /* ---------- pridať hodinu ---------- */
@@ -178,32 +245,77 @@ document.getElementById('addForm').addEventListener('submit', async (e)=>{
   if(!nazov||!kedy){ msg.className='text-sm text-terra-700'; msg.textContent='Vyplňte názov aj dátum.'; return; }
   const iso=new Date(kedy).toISOString();
   const btn=f.querySelector('button[type=submit]'); btn.disabled=true;
-  const { error } = await window.sb.from('hodiny').insert({
-    nazov, zaciatok:iso, trvanie_min:trvanie, kapacita:kapacita, poznamka: poznamka||null
-  });
+  const { data, error } = await window.sb.from('hodiny')
+    .insert({ nazov, zaciatok:iso, trvanie_min:trvanie, kapacita, poznamka: poznamka||null })
+    .select().single();
   btn.disabled=false;
   if(error){ msg.className='text-sm text-terra-700'; msg.textContent='Chyba: '+error.message; return; }
   msg.className='text-sm text-sage-600'; msg.textContent='Hodina bola pridaná.';
   f.nazov.value=''; f.poznamka.value='';
   setTimeout(()=>{ msg.textContent=''; }, 2500);
+  await syncGoogle(data, 'upsert');
   nacitatHodiny();
 });
 
-/* ---------- zoznam hodín ---------- */
+/* ---------- načítať hodiny ---------- */
 async function nacitatHodiny(){
-  const box=document.getElementById('list');
-  box.innerHTML='<p class="text-sage-500 text-sm"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Načítavam…</p>';
   const { data, error } = await window.sb
     .from('hodiny')
-    .select('id,nazov,zaciatok,trvanie_min,kapacita,poznamka,zrusene,objednavky(count)')
+    .select('id,nazov,zaciatok,trvanie_min,kapacita,poznamka,zrusene,google_event_id,objednavky(count)')
     .order('zaciatok', { ascending: true });
-  if(error){ box.innerHTML='<p class="text-terra-700 text-sm">Chyba pri načítaní: '+esc(error.message)+'</p>'; return; }
-  if(!data || !data.length){ box.innerHTML='<p class="text-sage-500 text-sm">Zatiaľ nie sú pridané žiadne hodiny.</p>'; return; }
+  if(error){ document.getElementById('list').innerHTML='<p class="text-terra-700 text-sm">Chyba: '+esc(error.message)+'</p>'; return; }
+  HODINY = data || [];
+  renderCalendar();
+  renderList();
+}
+
+/* ---------- kalendár (týždeň) ---------- */
+function mondayOf(offset){
+  const n=new Date(); const d=new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  const dow=(d.getDay()+6)%7; d.setDate(d.getDate()-dow+offset*7); return d;
+}
+function posunTyzden(delta){ weekOffset = (delta===0) ? 0 : weekOffset+delta; renderCalendar(); }
+
+function calCard(h){
+  const obs=obsadenychZ(h); const plne=obs>=h.kapacita; const past=new Date(h.zaciatok).getTime()<Date.now();
+  const bg = h.zrusene ? 'bg-sage-100 text-sage-400 line-through' : (plne ? 'bg-terra-100' : 'bg-sage-50');
+  return `<button onclick="skocNaHodinu('${h.id}')" class="w-full text-left rounded-xl px-2.5 py-2 ${bg} ${past?'opacity-60':''} hover:ring-1 hover:ring-terra-300 transition">
+    <span class="block text-[12px] font-medium text-sage-800 leading-tight">${hTime(h.zaciatok)}</span>
+    <span class="block text-[12px] text-sage-700 leading-tight truncate">${esc(h.nazov)}</span>
+    <span class="block text-[11px] ${plne?'text-terra-700':'text-sage-500'}">${obs}/${h.kapacita}</span>
+  </button>`;
+}
+function renderCalendar(){
+  const grid=document.getElementById('calGrid'); if(!grid) return;
+  const monday=mondayOf(weekOffset);
+  const dayNames=['Po','Ut','St','Št','Pi','So','Ne'];
+  const byDay={}; HODINY.forEach(h=>{ (byDay[dKey(h.zaciatok)]=byDay[dKey(h.zaciatok)]||[]).push(h); });
+  const todayKey=dKeyOf(new Date());
+  const days=[]; for(let i=0;i<7;i++){ const d=new Date(monday); d.setDate(monday.getDate()+i); days.push(d); }
+  grid.innerHTML = days.map((d,i)=>{
+    const k=dKeyOf(d); const list=(byDay[k]||[]); const isToday=k===todayKey;
+    return `<div class="rounded-2xl border ${isToday?'border-terra-300 bg-terra-50/40':'border-sage-100 bg-white'} p-2.5 min-h-[130px]">
+      <p class="text-[11px] uppercase tracking-wider ${isToday?'text-terra-600':'text-sage-500'}">${dayNames[i]} <span class="text-sage-400">${d.getDate()}.${d.getMonth()+1}.</span></p>
+      <div class="mt-2 grid gap-1.5">${list.map(calCard).join('') || '<p class="text-[11px] text-sage-300 pt-2">—</p>'}</div>
+    </div>`;
+  }).join('');
+  const sun=new Date(monday); sun.setDate(monday.getDate()+6);
+  document.getElementById('weekLabel').textContent = monday.getDate()+'.'+(monday.getMonth()+1)+'. – '+sun.getDate()+'.'+(sun.getMonth()+1)+'. '+sun.getFullYear();
+}
+
+function skocNaHodinu(id){
+  prepnutPohlad('zoznam');
+  const row=document.querySelector(`[data-row="${id}"]`);
+  if(row){ row.scrollIntoView({behavior:'smooth', block:'center'}); row.classList.remove('row-flash'); void row.offsetWidth; row.classList.add('row-flash'); }
+}
+
+/* ---------- zoznam ---------- */
+function renderList(){
+  const box=document.getElementById('list');
+  if(!HODINY.length){ box.innerHTML='<p class="text-sage-500 text-sm">Zatiaľ nie sú pridané žiadne hodiny.</p>'; return; }
   const now=Date.now();
-  box.innerHTML = data.map(r=>{
-    const obsadene = (r.objednavky && r.objednavky[0] && r.objednavky[0].count) || 0;
-    const past = new Date(r.zaciatok).getTime() < now;
-    const plne = obsadene >= r.kapacita;
+  box.innerHTML = HODINY.map(r=>{
+    const obs=obsadenychZ(r); const past=new Date(r.zaciatok).getTime()<now; const plne=obs>=r.kapacita;
     return `<div class="rounded-2xl border border-sage-100 bg-white p-5 ${past?'opacity-60':''}" data-row="${r.id}">
       <div class="flex items-start justify-between gap-3">
         <div>
@@ -215,14 +327,14 @@ async function nacitatHodiny(){
           ${r.poznamka?`<p class="mt-1 text-sm text-sage-500 font-light">${esc(r.poznamka)}</p>`:''}
         </div>
         <div class="text-right shrink-0">
-          <p class="font-serif text-2xl ${plne?'text-terra-600':'text-sage-800'}">${obsadene}/${r.kapacita}</p>
+          <p class="font-serif text-2xl ${plne?'text-terra-600':'text-sage-800'}">${obs}/${r.kapacita}</p>
           <p class="text-[11px] uppercase tracking-wider text-sage-500">obsadené</p>
         </div>
       </div>
       <div class="mt-4 flex flex-wrap gap-2">
-        <button onclick="ukazatObjednanych('${r.id}', this)" class="rounded-full border border-sage-200 text-sage-700 px-4 py-2 text-[11px] uppercase tracking-[.12em] hover:bg-sage-50 transition"><i class="fa-regular fa-user mr-1"></i> Objednaní (${obsadene})</button>
+        <button onclick="ukazatObjednanych('${r.id}', this)" class="rounded-full border border-sage-200 text-sage-700 px-4 py-2 text-[11px] uppercase tracking-[.12em] hover:bg-sage-50 transition"><i class="fa-regular fa-user mr-1"></i> Objednaní (${obs})</button>
         <button onclick="prepnutZrusene('${r.id}', ${r.zrusene?'false':'true'})" class="rounded-full border border-sage-200 text-sage-700 px-4 py-2 text-[11px] uppercase tracking-[.12em] hover:bg-sage-50 transition">${r.zrusene?'Obnoviť':'Zrušiť'}</button>
-        <button onclick="zmazatHodinu('${r.id}','${esc(r.nazov)}')" class="rounded-full border border-terra-200 text-terra-700 px-4 py-2 text-[11px] uppercase tracking-[.12em] hover:bg-terra-50 transition"><i class="fa-regular fa-trash-can mr-1"></i> Zmazať</button>
+        <button onclick="zmazatHodinu('${r.id}')" class="rounded-full border border-terra-200 text-terra-700 px-4 py-2 text-[11px] uppercase tracking-[.12em] hover:bg-terra-50 transition"><i class="fa-regular fa-trash-can mr-1"></i> Zmazať</button>
       </div>
       <div data-bookings="${r.id}" class="hidden mt-4 border-t border-sage-100 pt-4"></div>
     </div>`;
@@ -256,11 +368,16 @@ async function ukazatObjednanych(id, btn){
 async function prepnutZrusene(id, val){
   const { error } = await window.sb.from('hodiny').update({ zrusene: val }).eq('id', id);
   if(error){ alert('Chyba: '+error.message); return; }
+  const h = HODINY.find(x=>x.id===id);
+  if(h){ await syncGoogle({ ...h, zrusene: val }, 'upsert'); }
   nacitatHodiny();
 }
 
-async function zmazatHodinu(id, nazov){
-  if(!confirm('Naozaj zmazať hodinu „'+nazov+'"? Zmažú sa aj všetky jej objednávky. Túto akciu nie je možné vrátiť späť.')) return;
+async function zmazatHodinu(id){
+  const h = HODINY.find(x=>x.id===id);
+  const nazov = h ? h.nazov : '';
+  if(!confirm('Naozaj zmazať hodinu „'+nazov+'"? Zmažú sa aj všetky jej objednávky a udalosť v Google kalendári. Túto akciu nie je možné vrátiť späť.')) return;
+  if(h && h.google_event_id){ await syncGoogle(h, 'delete'); }
   const { error } = await window.sb.from('hodiny').delete().eq('id', id);
   if(error){ alert('Chyba: '+error.message); return; }
   nacitatHodiny();

@@ -31,19 +31,22 @@ tailwind.config = {
 <style>
   body{background:#fdfcf7}
   html.dark{color-scheme:dark}
-  html.dark body{background-color:#10140d;color:#e7e3d4}
-  html.dark .bg-white{background-color:#1b2219}
-  html.dark .bg-sand-50{background-color:#10140d}
-  html.dark .bg-sage-50{background-color:#141a0f}
-  html.dark .bg-sage-100{background-color:#242d1f}
-  html.dark .bg-terra-100{background-color:#2c201b}
-  html.dark .text-sage-800{color:#eef3e3}
-  html.dark .text-sage-700{color:#d3dbc4}
-  html.dark .text-sage-600{color:#a6b58d}
-  html.dark .text-sage-500{color:#8fa06a}
-  html.dark .border-sage-100{border-color:rgba(238,243,227,.08)}
-  html.dark .border-sage-200{border-color:rgba(238,243,227,.14)}
-  html.dark input,html.dark textarea{background-color:#141a0f;color:#e7e3d4}
+  html.dark body{background-color:#0e120b;color:#e7e3d4}
+  html.dark header{background-color:rgba(14,18,11,.88)!important}
+  html.dark .bg-white{background-color:#1e261c}     /* karty – najsvetlejšia plocha */
+  html.dark .bg-sand-50{background-color:#0e120b}
+  html.dark .bg-sage-50{background-color:#141a10}   /* vstupy, tlmené bunky */
+  html.dark .bg-sage-100{background-color:#172016}  /* panel zoznamu, čipy */
+  html.dark .bg-terra-100{background-color:#33241d}
+  html.dark .text-sage-800{color:#edf2e2}
+  html.dark .text-sage-700{color:#cdd6bd}
+  html.dark .text-sage-600{color:#a2b188}
+  html.dark .text-sage-500{color:#8a9a66}
+  html.dark .text-sage-400{color:#7f8f5f}
+  html.dark .border-sage-100{border-color:rgba(234,240,222,.10)}
+  html.dark .border-sage-200{border-color:rgba(234,240,222,.16)}
+  html.dark .border-sage-300{border-color:rgba(234,240,222,.22)}
+  html.dark input,html.dark textarea{background-color:#12170e;color:#e7e3d4;border-color:rgba(234,240,222,.14)}
   .row-flash{animation:rowflash 1.6s ease}
   @keyframes rowflash{0%{box-shadow:0 0 0 3px rgba(201,118,90,.5)}100%{box-shadow:0 0 0 0 rgba(201,118,90,0)}}
 </style>
@@ -128,7 +131,7 @@ tailwind.config = {
     <!-- Zoznam + Kalendár vedľa seba -->
     <div class="grid gap-6 lg:grid-cols-3 items-start">
       <!-- Zoznam -->
-      <div class="lg:col-span-1 rounded-3xl border border-sage-100 bg-sage-50/70 p-5">
+      <div class="lg:col-span-1 rounded-3xl border border-sage-100 bg-sage-100 p-5">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2.5">
             <span class="grid place-items-center w-9 h-9 rounded-xl bg-sage-600 text-sand-50"><i class="fa-regular fa-rectangle-list"></i></span>
@@ -355,7 +358,7 @@ function renderMonth(){
   while(true){
     const k=dKeyOf(d); const inMonth=d.getMonth()===month; const isToday=k===todayKey;
     const list=(by[k]||[]); const shown=list.slice(0,3); const extra=list.length-shown.length;
-    cells += `<div class="min-h-[92px] sm:min-h-[104px] rounded-lg border ${isToday?'border-terra-300':'border-sage-100'} ${inMonth?'bg-white':'bg-sage-50/50'} p-1.5">
+    cells += `<div class="min-h-[92px] sm:min-h-[104px] rounded-lg border ${isToday?'border-terra-300':'border-sage-100'} ${inMonth?'bg-white':'bg-sage-50'} p-1.5">
       <p class="text-xs text-right ${isToday?'text-terra-600 font-semibold':(inMonth?'text-sage-600':'text-sage-300')}">${d.getDate()}</p>
       <div class="mt-1 grid gap-1">
         ${shown.map(monthChip).join('')}
@@ -395,7 +398,7 @@ function renderWeek(){
   const days=[]; for(let i=0;i<7;i++){ const dd=new Date(monday); dd.setDate(monday.getDate()+i); days.push(dd); }
   const cols=days.map((dd,i)=>{
     const k=dKeyOf(dd); const list=(by[k]||[]); const isToday=k===todayKey;
-    return `<div class="rounded-2xl border ${isToday?'border-terra-300 bg-terra-50/40':'border-sage-100 bg-white'} p-2.5 min-h-[150px]">
+    return `<div class="rounded-2xl border ${isToday?'border-terra-300 bg-white':'border-sage-100 bg-white'} p-2.5 min-h-[150px]">
       <p class="text-[11px] uppercase tracking-wider ${isToday?'text-terra-600':'text-sage-500'}">${dayNames[i]} <span class="text-sage-400">${dd.getDate()}.${dd.getMonth()+1}.</span></p>
       <div class="mt-2 grid gap-1.5">${list.map(weekCard).join('') || '<p class="text-[11px] text-sage-300 pt-2">—</p>'}</div>
     </div>`;

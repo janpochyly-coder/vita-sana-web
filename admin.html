@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="sk" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Administrácia — Vita Sana by Karin</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: { extend: {
+    colors: {
+      sage:  { 50:'#f8faf4', 100:'#eef3e3', 200:'#dde6c9', 300:'#c6d4a8', 400:'#adc086', 500:'#93a96a', 600:'#7a9053', 700:'#627443', 800:'#4f5e39', 900:'#414d31' },
+      sand:  { 50:'#fdfcf7', 100:'#f8f4e9', 200:'#f0e8d3', 300:'#e4d6b6', 400:'#d5bd91', 500:'#c5a271', 600:'#b08a57', 700:'#937049', 800:'#795c3e', 900:'#644d35' },
+      terra: { 50:'#fdf6f3', 100:'#faeae3', 200:'#f4d5c7', 300:'#e9b9a3', 400:'#db947a', 500:'#c9765a', 600:'#b25f45', 700:'#954c37', 800:'#7b402f', 900:'#67382a' }
+    },
+    fontFamily: { serif: ['"Cormorant Garamond"','Georgia','serif'], sans: ['Jost','ui-sans-serif','system-ui','sans-serif'] }
+  } }
+}
+</script>
+<script>
+  try { var t = localStorage.getItem('theme');
+    if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+  } catch(e){}
+</script>
+<style>
+  body{background:#fdfcf7}
+  html.dark{color-scheme:dark}
+  html.dark body{background-color:#10140d;color:#e7e3d4}
+  html.dark .bg-white{background-color:#1b2219}
+  html.dark .bg-sand-50{background-color:#10140d}
+  html.dark .bg-sage-50{background-color:#1b2219}
+  html.dark .bg-sage-100{background-color:#242d1f}
+  html.dark .text-sage-800{color:#eef3e3}
+  html.dark .text-sage-700{color:#d3dbc4}
+  html.dark .text-sage-600{color:#a6b58d}
+  html.dark .text-sage-500{color:#8fa06a}
+  html.dark .border-sage-100{border-color:rgba(238,243,227,.08)}
+  html.dark .border-sage-200{border-color:rgba(238,243,227,.14)}
+  html.dark input,html.dark textarea{background-color:#141a0f;color:#e7e3d4}
+</style>
+</head>
+<body class="font-sans text-sage-800 antialiased">
+
+<!-- ====== PRIHLÁSENIE ====== -->
+<section id="loginView" class="hidden min-h-screen grid place-items-center px-5">
+  <div class="w-full max-w-sm">
+    <div class="text-center">
+      <img src="img/logo-header.png" alt="Vita Sana by Karin" class="h-11 w-auto object-contain mx-auto dark:hidden" width="1661" height="520">
+      <img src="img/logo-footer-beige.png" alt="Vita Sana by Karin" class="h-11 w-auto object-contain mx-auto hidden dark:block" width="1661" height="520">
+      <p class="mt-6 text-[11px] uppercase tracking-[.28em] text-terra-600">Administrácia</p>
+      <h1 class="mt-2 font-serif text-3xl text-sage-800">Prihlásenie</h1>
+    </div>
+    <form id="loginForm" class="mt-8 grid gap-3">
+      <input id="pwd" type="password" required placeholder="Heslo" autocomplete="current-password"
+        class="rounded-xl border border-sage-200 bg-white px-4 py-3.5 text-center text-sage-800 focus:border-terra-500 focus:outline-none">
+      <button type="submit" class="rounded-full bg-terra-600 hover:bg-terra-700 text-sand-50 px-6 py-3.5 text-[12px] uppercase tracking-[.18em] transition">
+        Vstúpiť
+      </button>
+      <p id="loginMsg" class="text-center text-sm text-terra-700 min-h-[1.2em]"></p>
+    </form>
+    <p class="mt-6 text-center text-xs text-sage-500"><a href="index.html" class="hover:text-terra-600">← Späť na web</a></p>
+  </div>
+</section>
+
+<!-- ====== PANEL ====== -->
+<section id="panelView" class="hidden">
+  <header class="border-b border-sage-100 bg-sand-50/90 sticky top-0 z-30 backdrop-blur">
+    <div class="mx-auto max-w-5xl px-5 sm:px-8 py-4 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="font-serif text-xl text-sage-800">Vita Sana</span>
+        <span class="text-[11px] uppercase tracking-[.2em] text-terra-600">Administrácia</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="toggleTheme()" aria-label="Tmavý režim" class="grid place-items-center w-10 h-10 rounded-full border border-sage-200 text-sage-700 hover:bg-sage-50 transition"><i id="themeIcon" class="fa-solid fa-moon"></i></button>
+        <button onclick="zmenitHeslo()" class="rounded-full border border-sage-200 text-sage-700 px-4 py-2 text-[11px] uppercase tracking-[.14em] hover:bg-sage-50 transition">Zmeniť heslo</button>
+        <button onclick="odhlasit()" class="rounded-full bg-sage-700 hover:bg-sage-800 text-sand-50 px-4 py-2 text-[11px] uppercase tracking-[.14em] transition">Odhlásiť</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-5xl px-5 sm:px-8 py-8 grid gap-8 lg:grid-cols-5">
+    <!-- Pridať hodinu -->
+    <div class="lg:col-span-2">
+      <div class="rounded-3xl border border-sage-100 bg-white p-6 lg:sticky lg:top-24">
+        <h2 class="font-serif text-2xl text-sage-800">Pridať hodinu</h2>
+        <form id="addForm" class="mt-5 grid gap-3">
+          <label class="text-xs uppercase tracking-[.14em] text-sage-500">Názov hodiny
+            <input name="nazov" required placeholder="napr. Power joga" class="mt-1 w-full rounded-xl border border-sage-200 bg-white px-4 py-3 text-sm text-sage-800 focus:border-terra-500 focus:outline-none">
+          </label>
+          <label class="text-xs uppercase tracking-[.14em] text-sage-500">Dátum a čas
+            <input name="kedy" type="datetime-local" required class="mt-1 w-full rounded-xl border border-sage-200 bg-white px-4 py-3 text-sm text-sage-800 focus:border-terra-500 focus:outline-none">
+          </label>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="text-xs uppercase tracking-[.14em] text-sage-500">Trvanie (min)
+              <input name="trvanie" type="number" min="5" step="5" value="60" required class="mt-1 w-full rounded-xl border border-sage-200 bg-white px-4 py-3 text-sm text-sage-800 focus:border-terra-500 focus:outline-none">
+            </label>
+            <label class="text-xs uppercase tracking-[.14em] text-sage-500">Kapacita
+              <input name="kapacita" type="number" min="1" step="1" value="8" required class="mt-1 w-full rounded-xl border border-sage-200 bg-white px-4 py-3 text-sm text-sage-800 focus:border-terra-500 focus:outline-none">
+            </label>
+          </div>
+          <label class="text-xs uppercase tracking-[.14em] text-sage-500">Poznámka (nepovinné)
+            <textarea name="poznamka" rows="2" placeholder="napr. prineste si uterák" class="mt-1 w-full rounded-xl border border-sage-200 bg-white px-4 py-3 text-sm text-sage-800 focus:border-terra-500 focus:outline-none"></textarea>
+          </label>
+          <button type="submit" class="mt-1 rounded-full bg-terra-600 hover:bg-terra-700 text-sand-50 px-6 py-3 text-[12px] uppercase tracking-[.16em] transition">
+            <i class="fa-solid fa-plus mr-1"></i> Pridať hodinu
+          </button>
+          <p id="addMsg" class="text-sm min-h-[1.2em]"></p>
+        </form>
+      </div>
+    </div>
+
+    <!-- Zoznam hodín -->
+    <div class="lg:col-span-3">
+      <div class="flex items-center justify-between">
+        <h2 class="font-serif text-2xl text-sage-800">Vypísané hodiny</h2>
+        <button onclick="nacitatHodiny()" class="text-sm text-sage-600 hover:text-terra-600"><i class="fa-solid fa-rotate mr-1"></i> Obnoviť</button>
+      </div>
+      <div id="list" class="mt-5 grid gap-4"></div>
+    </div>
+  </main>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.6/dist/umd/supabase.min.js"></script>
+<script src="vita-supa.js"></script>
+<script>
+const ADMIN_EMAIL = 'admin@jogazvolen.sk';
+const TZ = 'Europe/Bratislava';
+
+function esc(s){ return (s==null?'':String(s)).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtDT(iso){ return new Date(iso).toLocaleString('sk-SK',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit',timeZone:TZ}); }
+
+/* ---------- tmavý režim ---------- */
+function updateThemeIcon(){ const on=document.documentElement.classList.contains('dark'); var i=document.getElementById('themeIcon'); if(i) i.className='fa-solid '+(on?'fa-sun':'fa-moon'); }
+function toggleTheme(){ const on=document.documentElement.classList.toggle('dark'); try{localStorage.setItem('theme',on?'dark':'light');}catch(e){} updateThemeIcon(); }
+updateThemeIcon();
+
+/* ---------- prepínanie pohľadov ---------- */
+function showLogin(){ document.getElementById('loginView').classList.remove('hidden'); document.getElementById('panelView').classList.add('hidden'); }
+function showPanel(){ document.getElementById('loginView').classList.add('hidden'); document.getElementById('panelView').classList.remove('hidden'); nacitatHodiny(); }
+
+/* ---------- prihlásenie ---------- */
+document.getElementById('loginForm').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const msg=document.getElementById('loginMsg'); msg.textContent='';
+  const pwd=document.getElementById('pwd').value;
+  const btn=e.target.querySelector('button'); btn.disabled=true; btn.textContent='Prihlasujem…';
+  const { error } = await window.sb.auth.signInWithPassword({ email:ADMIN_EMAIL, password:pwd });
+  btn.disabled=false; btn.textContent='Vstúpiť';
+  if(error){ msg.textContent='Nesprávne heslo.'; document.getElementById('pwd').select(); return; }
+  document.getElementById('pwd').value='';
+});
+
+async function odhlasit(){ await window.sb.auth.signOut(); showLogin(); }
+
+async function zmenitHeslo(){
+  const np = prompt('Zadajte nové heslo (aspoň 8 znakov):');
+  if(np===null) return;
+  if(np.length < 8){ alert('Heslo musí mať aspoň 8 znakov.'); return; }
+  const { error } = await window.sb.auth.updateUser({ password: np });
+  alert(error ? ('Nepodarilo sa zmeniť heslo: '+error.message) : 'Heslo bolo zmenené.');
+}
+
+/* ---------- pridať hodinu ---------- */
+document.getElementById('addForm').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const f=e.target, msg=document.getElementById('addMsg');
+  const nazov=f.nazov.value.trim();
+  const kedy=f.kedy.value;
+  const trvanie=parseInt(f.trvanie.value,10);
+  const kapacita=parseInt(f.kapacita.value,10);
+  const poznamka=f.poznamka.value.trim();
+  if(!nazov||!kedy){ msg.className='text-sm text-terra-700'; msg.textContent='Vyplňte názov aj dátum.'; return; }
+  const iso=new Date(kedy).toISOString();
+  const btn=f.querySelector('button[type=submit]'); btn.disabled=true;
+  const { error } = await window.sb.from('hodiny').insert({
+    nazov, zaciatok:iso, trvanie_min:trvanie, kapacita:kapacita, poznamka: poznamka||null
+  });
+  btn.disabled=false;
+  if(error){ msg.className='text-sm text-terra-700'; msg.textContent='Chyba: '+error.message; return; }
+  msg.className='text-sm text-sage-600'; msg.textContent='Hodina bola pridaná.';
+  f.nazov.value=''; f.poznamka.value='';
+  setTimeout(()=>{ msg.textContent=''; }, 2500);
+  nacitatHodiny();
+});
+
+/* ---------- zoznam hodín ---------- */
+async function nacitatHodiny(){
+  const box=document.getElementById('list');
+  box.innerHTML='<p class="text-sage-500 text-sm"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Načítavam…</p>';
+  const { data, error } = await window.sb
+    .from('hodiny')
+    .select('id,nazov,zaciatok,trvanie_min,kapacita,poznamka,zrusene,objednavky(count)')
+    .order('zaciatok', { ascending: true });
+  if(error){ box.innerHTML='<p class="text-terra-700 text-sm">Chyba pri načítaní: '+esc(error.message)+'</p>'; return; }
+  if(!data || !data.length){ box.innerHTML='<p class="text-sage-500 text-sm">Zatiaľ nie sú pridané žiadne hodiny.</p>'; return; }
+  const now=Date.now();
+  box.innerHTML = data.map(r=>{
+    const obsadene = (r.objednavky && r.objednavky[0] && r.objednavky[0].count) || 0;
+    const past = new Date(r.zaciatok).getTime() < now;
+    const plne = obsadene >= r.kapacita;
+    return `<div class="rounded-2xl border border-sage-100 bg-white p-5 ${past?'opacity-60':''}" data-row="${r.id}">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <p class="font-serif text-xl text-sage-800">${esc(r.nazov)}
+            ${r.zrusene?'<span class="ml-2 text-[10px] uppercase tracking-wider text-terra-700 bg-terra-100 rounded-full px-2 py-0.5 align-middle">zrušené</span>':''}
+            ${past?'<span class="ml-2 text-[10px] uppercase tracking-wider text-sage-500 bg-sage-100 rounded-full px-2 py-0.5 align-middle">minulé</span>':''}
+          </p>
+          <p class="mt-1 text-sm text-sage-600">${fmtDT(r.zaciatok)} · ${r.trvanie_min} min</p>
+          ${r.poznamka?`<p class="mt-1 text-sm text-sage-500 font-light">${esc(r.poznamka)}</p>`:''}
+        </div>
+        <div class="text-right shrink-0">
+          <p class="font-serif text-2xl ${plne?'text-terra-600':'text-sage-800'}">${obsadene}/${r.kapacita}</p>
+          <p class="text-[11px] uppercase tracking-wider text-sage-500">obsadené</p>
+        </div>
+      </div>
+      <div class="mt-4 flex flex-wrap gap-2">
+        <button onclick="ukazatObjednanych('${r.id}', this)" class="rounded-full border border-sage-200 text-sage-700 px-4 py-2 text-[11px] uppercase tracking-[.12em] hover:bg-sage-50 transition"><i class="fa-regular fa-user mr-1"></i> Objednaní (${obsadene})</button>
+        <button onclick="prepnutZrusene('${r.id}', ${r.zrusene?'false':'true'})" class="rounded-full border border-sage-200 text-sage-700 px-4 py-2 text-[11px] uppercase tracking-[.12em] hover:bg-sage-50 transition">${r.zrusene?'Obnoviť':'Zrušiť'}</button>
+        <button onclick="zmazatHodinu('${r.id}','${esc(r.nazov)}')" class="rounded-full border border-terra-200 text-terra-700 px-4 py-2 text-[11px] uppercase tracking-[.12em] hover:bg-terra-50 transition"><i class="fa-regular fa-trash-can mr-1"></i> Zmazať</button>
+      </div>
+      <div data-bookings="${r.id}" class="hidden mt-4 border-t border-sage-100 pt-4"></div>
+    </div>`;
+  }).join('');
+}
+
+async function ukazatObjednanych(id, btn){
+  const box=document.querySelector(`[data-bookings="${id}"]`);
+  if(!box) return;
+  if(!box.classList.contains('hidden')){ box.classList.add('hidden'); box.innerHTML=''; return; }
+  box.classList.remove('hidden');
+  box.innerHTML='<p class="text-sage-500 text-sm"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Načítavam…</p>';
+  const { data, error } = await window.sb.from('objednavky')
+    .select('meno,email,telefon,poznamka,created_at').eq('hodina_id', id).order('created_at',{ascending:true});
+  if(error){ box.innerHTML='<p class="text-terra-700 text-sm">Chyba: '+esc(error.message)+'</p>'; return; }
+  if(!data.length){ box.innerHTML='<p class="text-sage-500 text-sm">Zatiaľ nikto objednaný.</p>'; return; }
+  box.innerHTML = '<ul class="grid gap-2">'+data.map((o,i)=>`
+    <li class="flex items-start gap-3 text-sm">
+      <span class="text-sage-400 w-5 text-right">${i+1}.</span>
+      <span class="flex-1">
+        <span class="text-sage-800 font-medium">${esc(o.meno)}</span>
+        <span class="block text-sage-600 text-xs">
+          ${o.telefon?('<i class=\"fa-solid fa-phone mr-1\"></i>'+esc(o.telefon)+'&nbsp;&nbsp;'):''}
+          ${o.email?('<i class=\"fa-regular fa-envelope mr-1\"></i>'+esc(o.email)):''}
+        </span>
+        ${o.poznamka?`<span class="block text-sage-500 text-xs italic">${esc(o.poznamka)}</span>`:''}
+      </span>
+    </li>`).join('')+'</ul>';
+}
+
+async function prepnutZrusene(id, val){
+  const { error } = await window.sb.from('hodiny').update({ zrusene: val }).eq('id', id);
+  if(error){ alert('Chyba: '+error.message); return; }
+  nacitatHodiny();
+}
+
+async function zmazatHodinu(id, nazov){
+  if(!confirm('Naozaj zmazať hodinu „'+nazov+'"? Zmažú sa aj všetky jej objednávky. Túto akciu nie je možné vrátiť späť.')) return;
+  const { error } = await window.sb.from('hodiny').delete().eq('id', id);
+  if(error){ alert('Chyba: '+error.message); return; }
+  nacitatHodiny();
+}
+
+/* ---------- štart ---------- */
+(async function(){
+  if(!window.sb){ document.getElementById('loginMsg').textContent='Chyba pripojenia.'; showLogin(); return; }
+  const { data } = await window.sb.auth.getSession();
+  if(data && data.session){ showPanel(); } else { showLogin(); }
+  window.sb.auth.onAuthStateChange((_e, session)=>{ if(session) showPanel(); else showLogin(); });
+})();
+</script>
+</body>
+</html>
